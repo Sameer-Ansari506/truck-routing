@@ -4,7 +4,7 @@ from typing import Any
 from rest_framework import serializers
 
 from core.container import utc_now
-from core.geo import Coordinate, haversine_miles
+from core.geo import Coordinate, haversine_miles, simplify
 from routing.domain.models import (
     CellForecast,
     Checkpoint,
@@ -21,6 +21,8 @@ MIN_LOAD_LB = 1
 MAX_LOAD_LB = 80_000
 DEPARTURE_GRACE = timedelta(minutes=5)
 MIN_TRIP_MILES = 0.5
+# About 30 m: invisible at the zoom levels that show a whole trip, and roughly 10x smaller.
+GEOMETRY_TOLERANCE_DEGREES = 0.0003
 
 
 class OffsetDateTimeField(serializers.Field):
@@ -114,7 +116,7 @@ def _present_checkpoint(index: int, checkpoint: Checkpoint) -> dict[str, Any]:
         "latitude": round(position.coordinate.latitude, 5),
         "longitude": round(position.coordinate.longitude, 5),
         "miles_from_origin": round(position.miles_from_origin, 1),
-        "eta": position.eta.isoformat(),
+        "eta": position.eta.isoformat(timespec="seconds"),
         "wind_mph": round(weather.wind_mph, 1),
         "gust_mph": round(weather.gust_mph, 1),
         "rain_in_per_hr": round(weather.rain_in_per_hr, 3),
@@ -130,12 +132,15 @@ def _present_route(plan: RoutePlan, recommended_name: str) -> dict[str, Any]:
         "is_recommended": route.name == recommended_name,
         "distance_miles": round(route.distance_miles, 1),
         "travel_time_seconds": route.travel_time_seconds,
-        "departure_time": route.departure.isoformat(),
-        "arrival_time": route.arrival.isoformat(),
+        "departure_time": route.departure.isoformat(timespec="seconds"),
+        "arrival_time": route.arrival.isoformat(timespec="seconds"),
         "average_risk": round(summary.average_risk, 2),
         "average_level": RiskLevel(round(summary.average_risk)).key,
         "miles_by_level": {level.key: round(summary.miles_at(level), 1) for level in RiskLevel},
-        "geometry": [[round(p.longitude, 5), round(p.latitude, 5)] for p in route.points],
+        "geometry": [
+            [round(point.longitude, 5), round(point.latitude, 5)]
+            for point in simplify(route.points, GEOMETRY_TOLERANCE_DEGREES)
+        ],
         "checkpoints": [
             _present_checkpoint(index, checkpoint)
             for index, checkpoint in enumerate(plan.checkpoints)
@@ -171,6 +176,6 @@ def _present_cell(forecast: CellForecast) -> dict[str, Any]:
 
 def present_corridor_forecast(forecast: CorridorForecast) -> dict[str, Any]:
     return {
-        "hours": [hour.isoformat() for hour in forecast.hours],
+        "hours": [hour.isoformat(timespec="seconds") for hour in forecast.hours],
         "cells": [_present_cell(cell) for cell in forecast.cells],
     }

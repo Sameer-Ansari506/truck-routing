@@ -67,3 +67,33 @@ def destination_point(start: Coordinate, bearing: float, miles: float) -> Coordi
 
 def miles_per_degree_longitude(latitude: float) -> float:
     return MILES_PER_DEGREE_LATITUDE * math.cos(math.radians(latitude))
+
+
+def _offset_from_segment(point: Coordinate, start: Coordinate, end: Coordinate) -> float:
+    """Distance from `point` to the segment, in degrees of latitude (flat-earth approximation)."""
+    scale = math.cos(math.radians(start.latitude))
+    px, py = (point.longitude - start.longitude) * scale, point.latitude - start.latitude
+    ex, ey = (end.longitude - start.longitude) * scale, end.latitude - start.latitude
+    length_squared = ex * ex + ey * ey
+    t = 0.0 if length_squared == 0 else max(0.0, min(1.0, (px * ex + py * ey) / length_squared))
+    return math.hypot(px - t * ex, py - t * ey)
+
+
+def simplify(points: Sequence[Coordinate], tolerance_degrees: float) -> list[Coordinate]:
+    """Douglas-Peucker line simplification that keeps both end points."""
+    if len(points) < 3:
+        return list(points)
+    keep = [False] * len(points)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(points) - 1)]
+    while stack:
+        first, last = stack.pop()
+        farthest, max_offset = first, 0.0
+        for index in range(first + 1, last):
+            offset = _offset_from_segment(points[index], points[first], points[last])
+            if offset > max_offset:
+                farthest, max_offset = index, offset
+        if max_offset > tolerance_degrees:
+            keep[farthest] = True
+            stack.extend([(first, farthest), (farthest, last)])
+    return [point for point, kept in zip(points, keep, strict=True) if kept]
