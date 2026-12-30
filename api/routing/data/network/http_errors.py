@@ -22,6 +22,7 @@ def send_request(provider: str, request: Callable[[], httpx.Response]) -> httpx.
             f"The {provider} service could not be reached. Please try again."
         ) from error
     if response.status_code == 429:
+        logger.warning("%s rate limited: %s", provider, response.text[:300])
         raise ProviderRateLimited(
             f"The {provider} service is busy right now. Please wait a minute and try again."
         )
