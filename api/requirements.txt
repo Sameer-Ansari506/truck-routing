@@ -4,3 +4,4 @@ djangorestframework-camel-case==1.4.*
 django-cors-headers==4.*
 httpx==0.28.*
 gunicorn==23.*
+python-dotenv==1.*

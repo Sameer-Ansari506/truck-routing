@@ -168,3 +168,37 @@ class CellForecast:
 class CorridorForecast:
     hours: tuple[datetime, ...]
     cells: tuple[CellForecast, ...]
+
+
+@dataclass(frozen=True)
+class Location:
+    label: str
+    coordinate: Coordinate
+
+
+@dataclass(frozen=True)
+class TripRequest:
+    origin: Location
+    destination: Location
+    departure: datetime
+    load_weight_lb: int
+
+
+FORECAST_DAYS = 16
+
+
+@dataclass(frozen=True)
+class ForecastWindow:
+    first_hour: datetime
+    last_hour: datetime
+
+    @classmethod
+    def covering(cls, departure: datetime, duration: timedelta, now: datetime) -> "ForecastWindow":
+        first_hour = departure.astimezone(UTC).replace(minute=0, second=0, microsecond=0)
+        last_hour = forecast_hour_for(departure + duration)
+        today = now.astimezone(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+        if last_hour > today + timedelta(days=FORECAST_DAYS) - HOUR:
+            raise OutsideForecastWindow(
+                "This trip runs past the 16-day weather forecast. Choose an earlier departure."
+            )
+        return cls(first_hour, last_hour)
