@@ -4,7 +4,7 @@ import { type RefObject, useEffect, useState } from 'react'
 
 import { addCheckpointLayers } from '../layers/checkpointLayers'
 import { addCorridorLayers } from '../layers/corridorLayers'
-import { BASEMAP_STYLE_URL } from '../layers/mapIds'
+import { BASEMAP_STYLE_URL, LAYER } from '../layers/mapIds'
 import { addRouteLayers } from '../layers/routeLayers'
 
 const CONTINENTAL_US_CENTER: [number, number] = [-97, 39]
@@ -32,6 +32,7 @@ export function useMapInstance(containerRef: RefObject<HTMLDivElement | null>) {
       addCorridorLayers(instance, firstLabelLayer?.id)
       addRouteLayers(instance)
       addCheckpointLayers(instance)
+      instance.moveLayer(LAYER.routeLabel)
       setMap(instance)
     })
     return () => {

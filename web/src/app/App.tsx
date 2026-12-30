@@ -18,11 +18,13 @@ function MapPlaceholder() {
 export function App() {
   return (
     <div className="flex min-h-full flex-col md:h-full md:flex-row">
-      <main className="relative h-[55vh] shrink-0 md:order-2 md:h-full md:flex-1">
-        <Suspense fallback={<MapPlaceholder />}>
-          <TripMap />
-        </Suspense>
-        <div className="absolute right-3 bottom-8 left-3 md:right-auto md:left-1/2 md:w-[min(560px,calc(100%-24px))] md:-translate-x-1/2">
+      <main className="relative flex shrink-0 flex-col md:order-2 md:h-full md:flex-1">
+        <div className="h-[50vh] min-h-72 md:h-full">
+          <Suspense fallback={<MapPlaceholder />}>
+            <TripMap />
+          </Suspense>
+        </div>
+        <div className="px-3 pt-3 md:absolute md:bottom-8 md:left-1/2 md:w-[min(560px,calc(100%-24px))] md:-translate-x-1/2 md:p-0">
           <ForecastSlider />
         </div>
       </main>

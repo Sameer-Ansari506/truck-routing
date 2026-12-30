@@ -9,7 +9,8 @@ interface Handlers {
   selectCheckpoint: (checkpoint: SelectedCheckpoint | null) => void
 }
 
-const CLICKABLE_LAYERS = [LAYER.checkpointCircle, LAYER.routeLine]
+const CLICKABLE_LAYERS = [LAYER.checkpointCircle, LAYER.routeLabel, LAYER.routeLine]
+const ROUTE_LAYERS: string[] = [LAYER.routeLabel, LAYER.routeLine]
 
 export function useMapInteractions(map: MapLibreMap | null, handlers: Handlers): void {
   const { selectRoute, selectCheckpoint } = handlers
@@ -26,7 +27,7 @@ export function useMapInteractions(map: MapLibreMap | null, handlers: Handlers):
           routeName: String(properties.routeName),
           index: Number(properties.index),
         })
-      } else if (feature?.layer.id === LAYER.routeLine && properties) {
+      } else if (feature && ROUTE_LAYERS.includes(feature.layer.id) && properties) {
         selectRoute(String(properties.name))
         selectCheckpoint(null)
       } else {

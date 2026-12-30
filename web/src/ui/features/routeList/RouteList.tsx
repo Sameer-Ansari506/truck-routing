@@ -28,6 +28,7 @@ export function RouteList() {
     hasTrip,
     plan,
     isLoading,
+    isSlow,
     isRefreshing,
     error,
     retry,
@@ -75,6 +76,12 @@ export function RouteList() {
       {isLoading && (
         <>
           <Spinner label="Finding routes and checking the weather…" />
+          {isSlow && (
+            <p className="text-sm text-muted">
+              Still working. The server sleeps when idle, so the first request can take up to a
+              minute.
+            </p>
+          )}
           <RouteCardSkeleton />
           <RouteCardSkeleton />
           <RouteCardSkeleton />

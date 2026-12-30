@@ -56,7 +56,7 @@ export function TripForm() {
         />
       </div>
       <Button type="submit" disabled={isPlanning} className="mt-1 w-full">
-        {isPlanning ? <Spinner label="Planning routes…" /> : 'Plan routes'}
+        {isPlanning ? <Spinner label="Planning routes…" tone="inverse" /> : 'Plan routes'}
       </Button>
     </form>
   )
