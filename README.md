@@ -50,7 +50,7 @@ All JSON is camelCase. Every error has the same shape: `{"error": {"code", "mess
 | POST | `/api/v1/trip-plans` | Routes, checkpoints, summaries and the recommendation |
 | POST | `/api/v1/corridor-forecasts` | Corridor grid with 49 hours of wind, rain, snow and risk per cell |
 
-Both POST endpoints take `origin`, `destination` (`{latitude, longitude}`), `departureTime` (ISO 8601 with offset) and `loadWeightLb`. `trip-plans` also takes `sampleIntervalMiles` (10, 25 or 50).
+Both POST endpoints take `origin`, `destination` (`{label, latitude, longitude}`), `departureTime` (ISO 8601 with offset) and `loadWeightLb`. `trip-plans` also takes `sampleIntervalMiles` (10, 25 or 50).
 
 ## Structure
 
